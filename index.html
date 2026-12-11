@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Muévete fácil</title>
+<meta name="claude:search" content="App de ejercicios suaves en silla, en cama y de pie con apoyo, pensada para personas mayores o con poca movilidad. Incluye más de 120 ejercicios con dibujos, rutinas guiadas con voz y temporizador, favoritos, rutina propia, progreso con racha y logros, y registro de agua. Letra grande, colores amarillo y azul, instalable en el móvil como aplicación.">
+<meta name="theme-color" content="#ffcf3f">
+<meta name="description" content="Ejercicios fáciles en silla y en cama, con rutinas guiadas por voz.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Muévete fácil">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday and tender: calm, large, clear, encouraging
+   IDEA a large-print exercise booklet from a physiotherapy clinic, with a drawing on every page
+   PICTURE a simple seated, lying or standing figure with the working body part lit in tomato
+   COLOUR white ground, sunny yellow band, ink, tomato accent, clinic blue for chairs and beds
+   TYPE Atkinson Hyperlegible (made for low vision) for everything
+   LAYOUT phone first: yellow band with today's routine, then cards; bottom tab bar; one column up to 640px */
+:root{--bg:#fff;--ink:#1b1a2b;--mute:#55526a;--sun:#ffcf3f;--sunink:#1b1a2b;--acc:#c93f22;--sup:#2f55d4;--supsoft:#e2e8ff;--card:#f5f3ee;--line:#e0dcd0;--fz:1;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15141c;--ink:#f2f0ea;--mute:#b9b6c8;--sun:#2a2742;--sunink:#ffe08a;--acc:#ff8060;--sup:#93abff;--supsoft:#272c48;--card:#211f2b;--line:#383545;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#15141c;--ink:#f2f0ea;--mute:#b9b6c8;--sun:#2a2742;--sunink:#ffe08a;--acc:#ff8060;--sup:#93abff;--supsoft:#272c48;--card:#211f2b;--line:#383545;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{font-size:calc(17px*var(--fz));-webkit-text-size-adjust:100%;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--sup);outline-offset:3px}
+h1,h2,h3{line-height:1.08;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,7vw,2.6rem)}
+h2{font-size:1.45rem}
+h3{font-size:1.12rem}
+p{margin:0}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.hero{background:var(--sun);color:var(--sunink);padding:calc(20px + env(safe-area-inset-top)) 0 24px}
+.hero .date{font-size:1rem;opacity:.85}
+.hero h1{margin:4px 0 16px}
+.sec{margin-top:26px}
+.sec>h2{margin-bottom:12px}
+.mute{color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 22px;border-radius:16px;border:0;background:var(--ink);color:var(--bg);font-weight:700;font-size:1.08rem;text-decoration:none}
+.btn.acc{background:var(--acc);color:#fff}
+.btn.gh{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.sm{min-height:46px;padding:0 16px;font-size:1rem;border-radius:12px}
+.btn.wide{width:100%}
+.btn:active{transform:scale(.98)}
+.today{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:center;background:var(--bg);color:var(--ink);border-radius:24px;padding:16px}
+.today .lbl{font-weight:700;color:var(--acc)}
+.today h2{margin:2px 0 6px}
+.today .btn{margin-top:14px;width:100%}
+.figbox{background:var(--card);border-radius:18px;aspect-ratio:5/4;display:grid;place-items:center;overflow:hidden}
+.fg{width:100%;height:100%;display:block}
+.fg .lb{fill:none;stroke:var(--ink);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.fg .torso{stroke-width:15}
+.fg .head,.fg .hd{fill:var(--ink)}
+.fg .lb.hl{stroke:var(--acc)}
+.fg circle.hl{fill:var(--acc)}
+.fg .fu{fill:none;stroke:var(--sup);stroke-width:6;stroke-linecap:round}
+.fg .bed{fill:var(--supsoft);stroke:var(--sup);stroke-width:3}
+.fg .pil{fill:var(--bg);stroke:var(--sup);stroke-width:3}
+.fg .gr{stroke:var(--line);stroke-width:3}
+.fg .halo{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-dasharray:4 5;opacity:.7}
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.qb{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:104px;padding:16px;border-radius:20px;border:0;background:var(--card);text-align:left}
+.qb b{font-size:1.1rem;line-height:1.15}
+.qb span{color:var(--mute);font-size:.95rem}
+.qb svg{width:30px;height:30px;stroke:var(--acc);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.note{border-radius:20px;padding:18px;background:var(--supsoft)}
+.note h3{margin-bottom:6px}
+.note .btn{margin-top:12px}
+.tip{border-left:6px solid var(--sun);padding:6px 0 6px 16px;font-size:1.08rem}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border-radius:18px;padding:14px 12px}
+.stat b{display:block;font-size:clamp(1.6rem,7vw,2.1rem);line-height:1;white-space:nowrap}
+.stat span{font-size:.92rem;color:var(--mute)}
+.zones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.zone{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:10px;padding:8px 12px 8px 8px;border-radius:18px;border:2px solid var(--line);background:var(--bg);text-align:left;min-height:76px}
+.zone .figbox{aspect-ratio:1;border-radius:12px}
+.zone b{display:block;line-height:1.15}
+.zone small{color:var(--mute);font-size:.88rem}
+.search{width:100%;min-height:56px;border-radius:16px;border:2px solid var(--line);background:var(--bg);padding:0 18px;font-size:1.05rem}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none;margin:0 -2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:46px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-weight:700;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:grid;gap:10px}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) 52px;align-items:center;border-radius:18px;background:var(--card)}
+.ex>button:first-child{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center;padding:8px;border:0;background:transparent;text-align:left;min-height:84px}
+.ex .figbox{aspect-ratio:1;background:var(--bg);border-radius:14px}
+.ex b{display:block;font-size:1.08rem;line-height:1.2}
+.ex small{display:block;color:var(--mute);font-size:.92rem;margin-top:2px}
+.heart{width:48px;height:48px;border:0;background:transparent;display:grid;place-items:center;border-radius:12px}
+.heart svg{width:28px;height:28px;fill:none;stroke:var(--mute);stroke-width:2}
+.heart[aria-pressed=true] svg{fill:var(--acc);stroke:var(--acc)}
+.count{margin:10px 0;color:var(--mute)}
+.empty{padding:28px 18px;text-align:center;border:2px dashed var(--line);border-radius:20px;color:var(--mute)}
+.rut{border-radius:22px;background:var(--card);overflow:hidden}
+.rut .rh{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:14px;align-items:center}
+.rut .figbox{background:var(--bg)}
+.rut p{color:var(--mute);margin-top:4px}
+.rut .ra{display:flex;gap:8px;padding:0 14px 14px;flex-wrap:wrap}
+.rut .ra .btn{flex:1 1 140px}
+.rut ol{margin:0;padding:0 14px 14px 40px}
+.rut li{padding:4px 0}
+.rut li button{border:0;background:none;padding:6px 0;text-align:left;text-decoration:underline;text-underline-offset:3px;font-size:1rem}
+.mine{background:var(--supsoft)}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:8px 14px;border-top:1px solid var(--line)}
+.mrow .ctl{display:flex;gap:4px}
+.ib{width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:1.15rem;font-weight:700}
+.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:170px;padding-top:24px}
+.bar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px}
+.bar i{display:block;width:100%;max-width:44px;border-radius:10px 10px 4px 4px;background:var(--sup);min-height:4px;position:relative}
+.bar i.z{background:var(--line)}
+.bar em{font-style:normal;font-size:.85rem;font-weight:700;white-space:nowrap}
+.bar span{font-size:.88rem;color:var(--mute);text-transform:capitalize}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal div{aspect-ratio:1;border-radius:10px;background:var(--card);display:grid;place-items:center;font-size:.9rem;color:var(--mute)}
+.cal div.on{background:var(--acc);color:#fff;font-weight:700}
+.cal div.td{outline:3px solid var(--sup);outline-offset:-3px}
+.cal .hd{background:none;aspect-ratio:auto;font-weight:700}
+.water{display:flex;flex-wrap:wrap;gap:8px}
+.glass{width:48px;height:56px;border-radius:8px 8px 14px 14px;border:3px solid var(--sup);background:var(--bg);position:relative;overflow:hidden}
+.glass.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:72%;background:var(--sup)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{border-radius:18px;padding:14px;background:var(--card);opacity:.55}
+.badge.ok{opacity:1;background:var(--sun);color:var(--sunink)}
+.badge b{display:block;line-height:1.2}
+.badge span{font-size:.9rem}
+.hist{display:grid;gap:0}
+.hist div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.hist time{font-weight:700;white-space:nowrap}
+.hist small{color:var(--mute);white-space:nowrap}
+.set{display:grid;gap:10px;padding:16px 0;border-bottom:1px solid var(--line)}
+.set label,.set .lt{font-weight:700;font-size:1.08rem}
+.set p{color:var(--mute);font-size:.95rem}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{flex:1 1 90px;min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-weight:700;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.txt{min-height:54px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:0 16px;font-size:1.05rem;width:100%}
+.howto{background:var(--card);border-radius:20px;padding:18px}
+.howto ol{margin:8px 0 0;padding-left:22px}
+.howto li{padding:3px 0}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-left:4px;padding-right:4px}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;text-decoration:none;color:var(--mute);font-size:.82rem;font-weight:700;min-height:66px}
+nav.tabs svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs a[aria-current=page]{color:var(--acc)}
+.sheet{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;display:none;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.sheet.open{display:block}
+.shtop{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 0 10px}
+.det .figbox{aspect-ratio:5/4;margin:6px 0 16px;border-radius:24px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.meta span{background:var(--card);border-radius:999px;padding:6px 14px;font-weight:700;font-size:.95rem}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;font-size:1.12rem;align-items:start}
+.steps li::before{content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--sun);color:var(--sunink);display:grid;place-items:center;font-weight:700}
+.kbox{margin-top:18px;padding:16px;border-radius:18px;background:var(--supsoft);font-size:1.05rem}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+.acts .btn:first-child{grid-column:1/-1}
+.play{background:var(--bg);padding-bottom:0}
+.play .pin{display:flex;flex-direction:column;min-height:100%;gap:12px}
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:calc(10px + env(safe-area-inset-top))}
+.pbar{height:10px;border-radius:99px;background:var(--card);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--acc);transition:width .4s}
+.pmain{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:center}
+.pfig{position:relative;background:var(--card);border-radius:24px;aspect-ratio:5/4;max-height:38vh;width:100%;margin:0 auto;display:grid;place-items:center;overflow:hidden}
+.pfig .fg{max-height:38vh}
+.bubble{position:absolute;width:62%;aspect-ratio:1;border-radius:50%;background:var(--sup);opacity:.22;transform:scale(.55);transition-property:transform;transition-timing-function:ease-in-out}
+.phase{font-weight:700;color:var(--acc);font-size:1.1rem}
+.pname{font-size:clamp(1.6rem,6.5vw,2.2rem)}
+.ring{position:relative;width:150px;height:150px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12}
+.ring .bgc{stroke:var(--card)}
+.ring .fgc{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring b{font-size:2.4rem;line-height:1;white-space:nowrap}
+.ring span{font-size:.95rem;color:var(--mute)}
+.prow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
+.psteps{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:1.08rem}
+.psteps li{padding:8px 12px;border-radius:12px;color:var(--mute)}
+.psteps li.cur{background:var(--sun);color:var(--sunink);font-weight:700}
+.pctl{position:sticky;bottom:0;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);gap:10px;margin-top:auto;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.pctl .btn{padding:0 8px;min-height:64px}
+.endb{text-align:center;display:grid;gap:16px;padding:30px 0}
+.endb .big{font-size:clamp(3rem,14vw,4.5rem);font-weight:700;line-height:1;color:var(--acc)}
+.feel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.feel button{min-height:74px;border-radius:18px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:1.05rem}
+.feel button[aria-pressed=true]{background:var(--sun);color:var(--sunink);border-color:var(--sun)}
+.dlg{position:fixed;inset:0;z-index:60;background:rgba(10,10,20,.55);display:none;place-items:center;padding:20px}
+.dlg.open{display:grid}
+.dlg>div{background:var(--bg);border-radius:24px;padding:22px;max-width:440px;width:100%;display:grid;gap:14px}
+.dlg .row{display:flex;gap:10px;flex-wrap:wrap}
+.dlg .row .btn{flex:1 1 140px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+@media (max-width:420px){.today{grid-template-columns:minmax(0,1fr)}.today .figbox{aspect-ratio:2/1}.zones{grid-template-columns:minmax(0,1fr)}.prow{grid-template-columns:116px minmax(0,1fr);gap:12px}.ring{width:116px;height:116px}.ring b{font-size:1.9rem}.psteps{font-size:1rem}.psteps li{padding:6px 10px}}
+@media (max-width:699px){.pfig{aspect-ratio:2/1;max-height:30vh}.pfig .fg{max-height:30vh}.play .kbox{display:none}}
+@media (min-width:700px){.pmain{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pfig{max-height:none}.pfig .fg{max-height:none}}
+@media (prefers-reduced-motion:no-preference){.play .fg .hl{animation:pulse 1.8s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}}
+</style>
+</head>
+<body>
+<main id="main" aria-live="polite"></main>
+
+<nav class="tabs" aria-label="Secciones"><div class="wrap">
+<a href="#inicio" data-tab="inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</a>
+<a href="#ejercicios" data-tab="ejercicios"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>Ejercicios</a>
+<a href="#rutinas" data-tab="rutinas"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg>Rutinas</a>
+<a href="#progreso" data-tab="progreso"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg>Progreso</a>
+<a href="#ajustes" data-tab="ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/></svg>Ajustes</a>
+</div></nav>
+
+<section class="sheet det" id="det" role="dialog" aria-modal="true" aria-label="Detalle del ejercicio"></section>
+<section class="sheet play" id="play" role="dialog" aria-modal="true" aria-label="Rutina en marcha"></section>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true"><div id="dlgIn"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ---------- Ejercicios: clave|nombre|zona|posición|nivel|cantidad|pasos;...|consejo ---------- */
+const RAW=`cu1|Decir sí con la cabeza|cuello|silla|1|r8|Siéntate con la espalda recta y los pies apoyados en el suelo;Baja la barbilla despacio hacia el pecho;Sube de nuevo hasta mirar al frente|Hazlo despacio. No eches la cabeza hacia atrás.
+cu2|Decir no con la cabeza|cuello|silla|1|r8|Mira al frente con los hombros relajados;Gira la cabeza despacio hacia la derecha;Vuelve al centro y gira hacia la izquierda|Gira solo hasta donde te resulte cómodo.
+cu3|Oreja al hombro|cuello|silla|1|r6|Siéntate erguido con los hombros bajos;Inclina la cabeza llevando la oreja derecha hacia el hombro;Vuelve al centro y repite hacia el otro lado|El hombro no sube: es la cabeza la que baja.
+cu4|Encoger los hombros|cuello|silla|1|r10|Deja los brazos sueltos a los lados;Sube los hombros hacia las orejas al tomar aire;Suéltalos al echar el aire|Ideal para soltar la tensión acumulada.
+cu5|Círculos de hombros hacia atrás|cuello|silla|1|r10|Brazos relajados a los lados;Dibuja círculos grandes con los hombros: arriba, atrás y abajo;Respira con calma durante todo el ejercicio|Ayuda a mejorar la postura encorvada.
+cu6|Círculos de hombros hacia delante|cuello|silla|1|r10|Brazos relajados;Dibuja círculos con los hombros hacia delante;Hazlos amplios y lentos|Alterna con los círculos hacia atrás.
+cu7|Juntar los omóplatos|cuello|silla|1|r10|Siéntate sin apoyar la espalda en el respaldo;Lleva los codos hacia atrás como si quisieras juntar las paletillas;Mantén 2 segundos y suelta|Imagina que sujetas un lápiz entre las paletillas.
+cu8|Barbilla hacia atrás|cuello|silla|1|r8|Mira al frente;Lleva la barbilla hacia atrás, como haciendo papada;Mantén 3 segundos y relaja|Muy útil si pasas tiempo mirando el móvil o leyendo.
+cu9|Estiramiento lateral del cuello|cuello|silla|2|t20|Sujeta el borde de la silla con la mano derecha;Inclina la cabeza hacia la izquierda;Nota el estiramiento y cambia de lado a la mitad|Sin rebotes. Respira hondo mientras estiras.
+cu10|Mirar por encima del hombro|cuello|silla|2|r6|Siéntate con la espalda recta;Gira la cabeza y los hombros como si miraras quién viene detrás;Vuelve al frente y cambia de lado|Útil para mirar a los lados al caminar o conducir.
+cu11|Encoger hombros en la cama|cuello|cama|1|r10|Túmbate boca arriba con los brazos a los lados;Sube los hombros hacia las orejas;Bájalos alejándolos de las orejas|Mantén la cabeza apoyada en la almohada.
+cu12|Girar la cabeza en la almohada|cuello|cama|1|r8|Tumbado boca arriba, con la cabeza apoyada;Gira la cabeza despacio hacia un lado;Vuelve al centro y gira al otro|Perfecto nada más despertar.
+cu13|Hundir los hombros en el colchón|cuello|cama|1|r8|Tumbado boca arriba;Empuja suavemente los hombros contra el colchón;Mantén 3 segundos y suelta|Activa la espalda alta sin esfuerzo.
+br1|Brazos al cielo|brazos|silla|1|r8|Siéntate erguido con los pies apoyados;Sube los brazos por delante hasta arriba al tomar aire;Bájalos despacio al echar el aire|Si te duele el hombro, sube solo hasta la altura de la cara.
+br2|Boxeo suave|brazos|silla|2|t30|Cierra las manos en puños suaves;Lanza un brazo hacia delante y recógelo;Alterna los brazos a un ritmo cómodo|Sube el ritmo si te sientes bien. Baja si te cansas.
+br3|Abrazo grande|brazos|silla|1|r10|Abre los brazos a los lados;Crúzalos por delante como si te dieras un abrazo;Vuelve a abrirlos bien|Abre el pecho y relaja la espalda.
+br4|Círculos con los brazos|brazos|silla|2|r10|Estira los brazos a los lados a la altura de los hombros;Haz círculos pequeños hacia delante;Cambia de dirección a la mitad|Si te cansas, baja los brazos y descansa.
+br5|Flexión de codos|brazos|silla|1|r10|Brazos a los lados, con las palmas hacia delante;Dobla los codos llevando las manos a los hombros;Bájalas despacio|Para más fuerza, sujeta una botella de agua pequeña.
+br6|Empujar la pared|brazos|silla|1|r10|Lleva las manos al pecho con las palmas hacia delante;Empuja el aire hacia delante como si movieras una pared;Recoge las manos al pecho|Echa el aire cuando empujas.
+br7|Remar sentado|brazos|silla|1|r10|Estira los brazos hacia delante como si cogieras unos remos;Tira hacia ti llevando los codos atrás;Vuelve a estirar|Junta los omóplatos al tirar.
+br8|Brazos en cruz|brazos|silla|2|t20|Abre los brazos a la altura de los hombros;Mantenlos quietos como las alas de un avión;Respira con calma hasta terminar|Si es mucho, baja un poco los brazos.
+br9|Tocar hombros y estirar|brazos|silla|1|r10|Lleva las manos a los hombros;Estira los brazos hacia arriba;Vuelve a los hombros y luego estíralos a los lados|Un movimiento muy completo para los hombros.
+br10|Presión de palmas|brazos|silla|2|r6|Junta las palmas delante del pecho;Presiona una contra otra durante 5 segundos;Suelta y relaja|No aguantes la respiración mientras aprietas.
+br11|Extensión de codo hacia atrás|brazos|silla|2|r8|Inclínate un poco hacia delante con la espalda recta;Dobla los codos pegados al cuerpo;Estira los brazos hacia atrás y vuelve|Trabaja la parte de atrás del brazo.
+br12|Subir los brazos en la cama|brazos|cama|1|r8|Túmbate boca arriba con los brazos a los lados;Sube un brazo estirado hasta apuntar al techo;Bájalo despacio y cambia de brazo|Llega solo hasta donde no duela.
+br13|Ángeles en la cama|brazos|cama|1|r8|Túmbate con los brazos a los lados sobre la cama;Desliza los brazos hacia arriba por el colchón, como un ángel en la nieve;Vuelve a bajarlos|Mantén los brazos apoyados todo el tiempo.
+br14|Empujar el techo|brazos|cama|1|r10|Tumbado, lleva las manos hacia el pecho;Estira los brazos hacia el techo;Recógelos despacio|Puedes hacerlo con un brazo cada vez.
+br15|Flexión de codos en la cama|brazos|cama|1|r10|Tumbado con los brazos a los lados;Dobla los codos llevando las manos a los hombros;Estíralos de nuevo sobre la cama|Mantén los codos apoyados en el colchón.
+ma1|Abrir y cerrar las manos|manos|silla|1|r10|Apoya los antebrazos en los muslos;Cierra las manos en un puño suave;Ábrelas estirando bien los dedos|Muy bueno para la rigidez de las mañanas.
+ma2|Pinza con cada dedo|manos|silla|1|r5|Toca la punta del pulgar con el índice formando una O;Sigue con el corazón, el anular y el meñique;Vuelve en sentido contrario|Ve despacio y con precisión.
+ma3|Círculos de muñeca|manos|silla|1|r10|Cierra las manos con suavidad;Gira las muñecas dibujando círculos;Cambia de dirección a la mitad|Puedes apoyar los codos en una mesa.
+ma4|Muñecas arriba y abajo|manos|silla|1|r10|Estira los brazos hacia delante con las palmas hacia abajo;Sube las manos como diciendo alto;Bájalas dejando la mano caída|Movimiento suave, sin tirones.
+ma5|Tocar el piano|manos|silla|1|t30|Apoya las manos sobre la mesa o los muslos;Levanta y baja cada dedo como si tocaras un piano;Ve del meñique al pulgar y vuelta|Pon tu música favorita.
+ma6|Abanico de dedos|manos|silla|1|r10|Junta los dedos con la mano estirada;Sepáralos todo lo que puedas como un abanico;Vuelve a juntarlos|Hazlo con las dos manos a la vez.
+ma7|Apretar una pelota|manos|silla|2|r10|Coge una pelota blanda o una toalla enrollada;Apriétala durante 3 segundos;Suelta despacio y cambia de mano a la mitad|Ayuda a abrir frascos y sujetar cosas.
+ma8|Arrugar un papel|manos|silla|2|r3|Pon una hoja de papel sobre la mesa;Arrúgala con una sola mano hasta hacer una bola;Alísala y repite con la otra mano|Diviértete: luego puedes encestarla en la papelera.
+ma9|Rodar un lápiz|manos|silla|2|t30|Coloca un lápiz entre los dedos;Hazlo rodar hacia la punta de los dedos y de vuelta;Cambia de mano a la mitad|Mejora la destreza para abotonar o escribir.
+ma10|Manos en oración|manos|silla|1|t20|Junta las palmas delante del pecho;Baja las manos poco a poco manteniéndolas unidas;Nota el estiramiento en las muñecas|Para si notas hormigueo.
+ma11|Pulgar de lado a lado|manos|silla|1|r10|Mano abierta y dedos juntos;Lleva el pulgar a tocar la base del meñique;Ábrelo bien hacia fuera|Movimiento clave para agarrar objetos.
+ma12|Sacudir las manos|manos|silla|1|t15|Deja los brazos sueltos;Sacude las manos como si estuvieran mojadas;Relaja los hombros mientras lo haces|Perfecto para terminar una sesión de manos.
+ma13|Abrir y cerrar manos en la cama|manos|cama|1|r10|Tumbado, con los brazos a los lados;Cierra los puños con suavidad;Ábrelos estirando bien los dedos|Gran ejercicio para empezar el día.
+ma14|Masaje de manos|manos|silla|1|t30|Con el pulgar de una mano, masajea la palma de la otra;Recorre cada dedo de la base a la punta;Cambia de mano a la mitad|Puedes usar un poco de crema hidratante.
+es1|Giro de tronco|espalda|silla|1|r8|Siéntate erguido y cruza los brazos sobre el pecho;Gira el tronco hacia la derecha;Vuelve al centro y gira a la izquierda|Las caderas se quedan quietas: gira solo la parte de arriba.
+es2|Inclinación lateral|espalda|silla|1|r8|Siéntate con los pies bien apoyados;Desliza la mano hacia el suelo inclinándote a un lado;Vuelve al centro y cambia de lado|No te inclines hacia delante.
+es3|El gato sentado|espalda|silla|1|r8|Apoya las manos en las rodillas;Redondea la espalda mirando al ombligo;Luego saca pecho y mira al frente|Suelta el aire al redondear la espalda.
+es4|Crecer hacia arriba|espalda|silla|1|r8|Siéntate en el borde de la silla;Estira la columna como si un hilo tirase de tu cabeza hacia el techo;Mantén 3 segundos y relaja|Recuerda esta postura cada vez que te sientes.
+es5|Coger manzanas|espalda|silla|1|r10|Siéntate erguido;Estira un brazo hacia arriba y en diagonal como si cogieras una manzana;Bájalo y cambia de brazo|Mira la mano que sube.
+es6|Balanceo de pelvis|espalda|silla|1|r10|Siéntate con las manos en las caderas;Lleva la pelvis hacia atrás redondeando la zona lumbar;Luego hacia delante arqueando un poco|Movimiento pequeño, solo en la zona baja.
+es7|Inclinación hacia delante|espalda|silla|2|r5|Siéntate con los pies separados;Inclínate hacia delante deslizando las manos por las piernas;Sube despacio enderezando la espalda|Si te mareas, no bajes la cabeza por debajo del corazón.
+es8|Rodilla al pecho|espalda|cama|1|r6|Túmbate boca arriba con las rodillas dobladas;Lleva una rodilla hacia el pecho ayudándote con las manos;Bájala y cambia de pierna|Muy agradable para la zona lumbar.
+es9|Rodillas a un lado|espalda|cama|1|r8|Tumbado con las rodillas dobladas y juntas;Déjalas caer suavemente hacia un lado;Vuelve al centro y cambia de lado|Los hombros se quedan apoyados en la cama.
+es10|Puente pequeño|espalda|cama|2|r8|Tumbado con las rodillas dobladas y los pies apoyados;Aprieta los glúteos y sube un poco la cadera;Bájala despacio|No hace falta subir mucho.
+es11|Báscula de pelvis|espalda|cama|1|r10|Túmbate con las rodillas dobladas;Aplana la zona lumbar contra el colchón;Relaja y deja un pequeño hueco|Movimiento suave, casi invisible.
+es12|Estirarse como un gato|espalda|cama|1|r5|Tumbado boca arriba;Estira los brazos hacia arriba y las piernas hacia abajo a la vez;Mantén 3 segundos y relaja todo el cuerpo|Bosteza si te apetece: también ayuda.
+es13|Abrazar las rodillas|espalda|cama|2|r6|Tumbado con las rodillas dobladas;Abraza las dos rodillas hacia el pecho;Balancéate un poco de lado a lado y suelta|Masajea la espalda baja.
+pi1|Marcha sentado|piernas|silla|1|t30|Siéntate erguido agarrando los lados de la silla;Levanta una rodilla y luego la otra como si marcharas;Mueve los brazos si te sientes cómodo|Ideal para calentar y activar la circulación.
+pi2|Estirar la rodilla|piernas|silla|1|r10|Siéntate con los pies apoyados;Estira una pierna hasta dejarla recta;Bájala despacio y cambia de pierna|Lleva la punta del pie hacia ti.
+pi3|Levantar la pierna estirada|piernas|silla|2|r8|Siéntate en el borde con una pierna estirada y el talón en el suelo;Levanta la pierna estirada unos centímetros;Bájala despacio|Apoya la espalda si lo necesitas.
+pi4|Abrir y cerrar rodillas|piernas|silla|1|r10|Junta las rodillas y los pies;Separa las rodillas hacia fuera;Vuelve a juntarlas|Ayuda a mover la cadera.
+pi5|Apretar un cojín|piernas|silla|1|r10|Coloca un cojín entre las rodillas;Apriétalo durante 3 segundos;Suelta despacio|Fortalece la cara interna de los muslos.
+pi6|Deslizar el pie|piernas|silla|1|r10|Siéntate con los pies en el suelo;Desliza un pie hacia delante por el suelo;Tráelo de vuelta y cambia|Con calcetín sobre suelo liso es más fácil.
+pi7|Levantarse de la silla|piernas|silla|3|r5|Siéntate en el borde con los pies un poco hacia atrás;Inclínate hacia delante y levántate empujando con las piernas;Siéntate despacio controlando la bajada|Usa una silla firme sin ruedas. Puedes ayudarte con los brazos.
+pi8|Bicicleta sentado|piernas|silla|2|t30|Agárrate a los lados de la silla;Levanta los pies y pedalea como en una bici;Ve despacio y con ritmo|Si cuesta, pedalea con una pierna cada vez.
+pi9|Patada suave alterna|piernas|silla|1|r10|Siéntate erguido;Da una patada suave al frente con una pierna;Alterna con la otra|Controla el movimiento, sin balanceos.
+pi10|Apretar los glúteos|piernas|silla|1|r10|Siéntate erguido;Aprieta los glúteos durante 3 segundos;Relaja|Nadie lo nota: puedes hacerlo viendo la tele.
+pi11|Deslizar el talón|piernas|cama|1|r10|Túmbate boca arriba con las piernas estiradas;Desliza un talón hacia el glúteo doblando la rodilla;Estírala de nuevo y cambia|Muy usado tras operaciones de rodilla o cadera, si tu médico lo permite.
+pi12|Pierna arriba en la cama|piernas|cama|2|r8|Dobla una rodilla con el pie apoyado;Sube la otra pierna estirada hasta la altura de la rodilla doblada;Bájala despacio|Mantén la rodilla bien estirada.
+pi13|Pierna al lado|piernas|cama|1|r8|Tumbado boca arriba con las piernas estiradas;Desliza una pierna hacia el lado sobre el colchón;Vuelve al centro y cambia|La punta del pie mira al techo.
+pi14|Patada sobre una toalla|piernas|cama|1|r10|Coloca una toalla enrollada bajo la rodilla;Estira la rodilla levantando el talón;Mantén 3 segundos y baja|Fortalece el muslo sin cargar la rodilla.
+pi15|Apretar la rodilla contra la cama|piernas|cama|1|r10|Tumbado con las piernas estiradas;Empuja la parte de atrás de la rodilla contra el colchón;Mantén 5 segundos y relaja|Notarás cómo se endurece el muslo.
+pi16|La almeja|piernas|cama|2|r8|Túmbate de lado con las rodillas dobladas;Separa la rodilla de arriba manteniendo los pies juntos;Bájala despacio y cambia de lado a la mitad|Fortalece la cadera y ayuda al equilibrio.
+pi17|Bicicleta en la cama|piernas|cama|3|t30|Tumbado boca arriba;Lleva las rodillas hacia el pecho y pedalea en el aire;Descansa cuando lo necesites|Si cuesta, pedalea con una pierna apoyada.
+pe1|Punta y talón|pies|silla|1|r10|Siéntate con los pies apoyados;Levanta las puntas dejando los talones en el suelo;Luego levanta los talones dejando las puntas|Mejora la circulación de las piernas.
+pe2|Círculos de tobillo|pies|silla|1|r10|Levanta un pie un poco del suelo;Dibuja círculos con el tobillo;Cambia de sentido y luego de pie|Sujeta el muslo con las manos si lo necesitas.
+pe3|Escribir con el pie|pies|silla|2|t40|Levanta un pie del suelo;Escribe tu nombre en el aire con el dedo gordo;Cambia de pie|Mueve el tobillo en todas las direcciones.
+pe4|Talones arriba|pies|silla|1|r12|Siéntate con los pies apoyados;Sube los talones quedándote de puntillas;Bájalos despacio|Apoya las manos en las rodillas para hacer más fuerza.
+pe5|Puntas arriba|pies|silla|1|r12|Talones en el suelo;Sube las puntas de los pies hacia ti;Bájalas despacio|Ayuda a no tropezar al caminar.
+pe6|Arrugar la toalla|pies|silla|2|t40|Pon una toalla en el suelo y apoya el pie descalzo;Recógela hacia ti con los dedos del pie;Extiéndela y repite con el otro pie|Fortalece el arco del pie.
+pe7|Abrir los dedos del pie|pies|silla|1|r10|Descálzate y apoya los pies;Separa los dedos de los pies todo lo posible;Relaja|Si no se separan, ayúdate con las manos.
+pe8|Masaje con botella|pies|silla|1|t40|Pon una botella o una pelota bajo el pie descalzo;Hazla rodar del talón a los dedos;Cambia de pie a la mitad|Una botella fría alivia los pies cansados.
+pe9|Bombeo de tobillos|pies|cama|1|r15|Túmbate con las piernas estiradas;Lleva las puntas de los pies hacia ti;Luego estíralas hacia delante|Recomendado si pasas mucho tiempo en cama.
+pe10|Círculos de tobillo en la cama|pies|cama|1|r10|Tumbado con las piernas estiradas;Gira los tobillos haciendo círculos;Cambia de sentido a la mitad|Puedes hacerlo con los dos pies a la vez.
+pe11|Limpiaparabrisas|pies|cama|1|r10|Piernas estiradas;Lleva las puntas de los pies hacia fuera;Luego hacia dentro, como un limpiaparabrisas|Se mueve toda la pierna desde la cadera.
+pe12|Dedos de los pies|pies|cama|1|r10|Tumbado o sentado en la cama;Encoge los dedos de los pies;Luego estíralos y ábrelos|Perfecto antes de levantarte.
+eq1|De puntillas con apoyo|equilibrio|pie|2|r10|De pie detrás de una silla firme, sujeta el respaldo;Sube los talones despacio;Baja con control|Usa siempre una silla estable o una encimera.
+eq2|Marcha de pie con apoyo|equilibrio|pie|2|t30|Sujeta el respaldo de la silla;Marcha en el sitio levantando las rodillas;Mantén la espalda recta|Ten la silla siempre al alcance.
+eq3|Pierna al lado con apoyo|equilibrio|pie|2|r8|De pie, sujeta el respaldo;Lleva una pierna estirada hacia el lado;Vuelve y cambia de pierna|El tronco se queda recto, no te inclines.
+eq4|Pierna atrás con apoyo|equilibrio|pie|2|r8|Sujeta el respaldo;Lleva una pierna estirada hacia atrás;Vuelve y cambia|No arquees la espalda.
+eq5|Mini sentadilla con apoyo|equilibrio|pie|3|r8|Pies separados al ancho de las caderas y manos en el respaldo;Dobla un poco las rodillas como si fueras a sentarte;Vuelve a estirarte|Baja poco: las rodillas no pasan de las puntas de los pies.
+eq6|Sobre un pie con apoyo|equilibrio|pie|3|t20|Sujeta el respaldo con las dos manos;Levanta un pie del suelo unos centímetros;Cambia de pie a la mitad|Para más reto, sujétate con una sola mano.
+eq7|Pasar el peso|equilibrio|pie|1|r10|De pie con los pies separados y las manos en el respaldo;Pasa el peso al pie derecho;Pásalo al izquierdo, despacio|Primer paso para caminar con más seguridad.
+eq8|Un pie delante del otro|equilibrio|pie|3|t20|Sujeta el respaldo;Coloca un pie justo delante del otro, talón con punta;Mantén la posición y cambia de pie a la mitad|La primera vez, hazlo con alguien cerca.
+eq9|Talones y puntillas|equilibrio|pie|2|r10|Sujeta el respaldo;Apóyate en los talones subiendo las puntas;Luego ponte de puntillas|Movimiento lento y controlado.
+eq10|Inclinarse sentado|equilibrio|silla|1|r8|Siéntate en el borde sin apoyarte;Inclínate un poco hacia un lado y vuelve al centro;Luego hacia el otro lado y hacia delante|Mejora el control del tronco al estar sentado.
+eq11|Sentado sin manos|equilibrio|silla|2|t20|Siéntate en el borde con los brazos cruzados;Levanta un pie del suelo;Mantén el equilibrio y cambia de pie|Prepara para estar de pie con más seguridad.
+re1|Respiración abdominal|respira|cama|1|t60|Túmbate y pon una mano en la barriga;Toma aire por la nariz notando cómo sube la mano;Suelta el aire despacio por la boca|La respiración más relajante que existe.
+re2|Respiración 4 y 6|respira|silla|1|t60|Siéntate cómodo;Toma aire contando hasta 4;Suéltalo contando hasta 6|Echar el aire más despacio calma el cuerpo.
+re3|Labios fruncidos|respira|silla|1|r8|Toma aire por la nariz contando 2;Frunce los labios como para soplar una vela;Suelta el aire despacio contando 4|Muy útil si te falta el aire al moverte.
+re4|Respirar con los brazos|respira|silla|1|r6|Brazos relajados a los lados;Sube los brazos por los lados al tomar aire;Bájalos al soltarlo|Acompaña con una sonrisa.
+re5|Suspiro de alivio|respira|silla|1|r5|Toma aire profundo por la nariz;Suéltalo por la boca con un suspiro sonoro;Deja caer los hombros|No da vergüenza: funciona.
+re6|Relajación de puños|respira|cama|1|r5|Túmbate cómodo;Aprieta los puños con fuerza durante 5 segundos;Suelta y nota la diferencia|Pruébalo también con los pies y los hombros.
+re7|Recorrido por el cuerpo|respira|cama|1|t120|Cierra los ojos y respira tranquilo;Lleva la atención de los pies a la cabeza, parte por parte;Relaja cada zona al pasar por ella|Perfecto para dormir mejor.
+re8|Respiración cuadrada|respira|silla|2|t60|Toma aire contando 4;Aguanta contando 4;Suelta contando 4 y espera contando 4|Si aguantar te incomoda, sáltate esa parte.
+re9|Contar respiraciones|respira|cama|1|t60|Cierra los ojos;Cuenta cada vez que sueltas el aire, de 1 a 10;Al llegar a 10, empieza otra vez|Si te distraes, vuelve a empezar sin prisa.
+re10|Zumbido de abeja|respira|silla|1|r6|Toma aire por la nariz;Suelta el aire con la boca cerrada haciendo mmmm;Nota la vibración en la cara|Calma la mente y ejercita la voz.
+re11|Bostezo y estiramiento|respira|silla|1|r3|Abre los brazos y bosteza con ganas;Estírate todo lo que puedas;Relaja y respira|Despierta el cuerpo de forma natural.
+me1|Mano a la rodilla contraria|mente|silla|1|r10|Siéntate erguido;Toca la rodilla izquierda con la mano derecha;Alterna con la otra mano|Cruzar el cuerpo activa los dos lados del cerebro.
+me2|Nariz y oreja|mente|silla|2|r8|Con la mano derecha toca tu nariz;Con la izquierda tu oreja derecha;Da una palmada y cambia las manos|Es normal equivocarse. Ríete y sigue.
+me3|Palmas y muslos|mente|silla|1|t30|Da dos palmadas en los muslos;Luego una palmada con las manos;Repite el ritmo: muslos, muslos, palmada|Prueba a ir más rápido poco a poco.
+me4|Marchar contando hacia atrás|mente|silla|2|t40|Marcha sentado a ritmo cómodo;Cuenta en voz alta desde 50 hacia atrás de 2 en 2;Si te pierdes, empieza de nuevo|Ejercita cuerpo y memoria a la vez.
+me5|Mirar las cuatro esquinas|mente|silla|1|r5|Sin mover la cabeza, mira arriba a la derecha;Luego abajo a la derecha, abajo a la izquierda y arriba a la izquierda;Parpadea y descansa|Relaja la vista cansada.
+me6|Dibujar un ocho con los ojos|mente|silla|1|r5|Mira al frente;Dibuja un ocho tumbado con la mirada;Cambia de sentido|Mantén la cabeza quieta.
+me7|Frutas al ritmo|mente|silla|2|t40|Marcha sentado;Di una fruta con cada paso: manzana, pera, uva...;Cuando te quedes sin ideas, cambia a animales|Puedes jugar con otra persona.
+me8|Pulgar y meñique|mente|silla|2|r10|Saca el pulgar de una mano y el meñique de la otra;Cambia rápido: meñique y pulgar;Sigue alternando|Divertido y muy bueno para la coordinación.
+me9|Gimnasia de la cara|mente|silla|1|r5|Sonríe todo lo que puedas;Luego pon morros como para dar un beso;Abre mucho los ojos y relaja|Ayuda a la expresión y a hablar con claridad.
+me10|Dibujar en el aire|mente|silla|1|t30|Estira un brazo al frente;Dibuja en el aire un círculo, un cuadrado y una estrella;Cambia de brazo|Sigue tu mano con la mirada.
+me11|Contar con los dedos|mente|cama|1|t30|Tumbado o sentado;Toca cada dedo con el pulgar diciendo un número;Llega hasta 20 cambiando de mano|Concentra la mente y relaja.
+et1|Estirar detrás del muslo|estira|silla|1|t30|Siéntate en el borde y estira una pierna con el talón en el suelo;Inclínate un poco hacia delante con la espalda recta;Cambia de pierna a la mitad|Debes notar tirantez, nunca dolor.
+et2|Abrir el pecho|estira|silla|1|t20|Lleva las manos a la parte baja de la espalda;Saca pecho y junta los omóplatos;Respira hondo|Contrarresta la postura encorvada.
+et3|Brazo cruzado|estira|silla|1|t30|Lleva un brazo estirado delante del pecho;Sujétalo con la otra mano a la altura del codo;Cambia de brazo a la mitad|Hombros bajos y relajados.
+et4|Estirar la muñeca|estira|silla|1|t30|Estira un brazo con la palma hacia arriba;Con la otra mano lleva los dedos suavemente hacia abajo;Cambia de mano a la mitad|Útil si usas bastón o andador.
+et5|Postura del cuatro|estira|silla|2|t30|Cruza un tobillo sobre la rodilla contraria;Inclínate un poco hacia delante con la espalda recta;Cambia de pierna a la mitad|Si no llegas, apoya el tobillo en la espinilla.
+et6|Autoabrazo|estira|silla|1|t20|Cruza los brazos y abrázate llevando las manos a la espalda;Redondea un poco la espalda alta;Respira hacia la espalda|Puedes cambiar qué brazo queda arriba.
+et7|Estirar el gemelo con toalla|estira|cama|2|t30|Siéntate o túmbate con una pierna estirada;Pasa una toalla por la planta del pie y tira suavemente hacia ti;Cambia de pierna a la mitad|Ayuda a prevenir los calambres nocturnos.
+et8|Estiramiento completo|estira|cama|1|t20|Túmbate boca arriba;Estira los brazos por encima de la cabeza y las piernas hacia abajo;Alárgate como si quisieras ser más alto|Para empezar o terminar el día.
+et9|Estiramiento lateral de pie|estira|pie|2|r6|De pie, sujeta el respaldo con una mano;Sube el otro brazo e inclínate un poco hacia la silla;Vuelve y cambia de lado|Sin soltar nunca la silla.
+et10|Estirar el gemelo de pie|estira|pie|2|t30|Sujeta el respaldo con las dos manos;Da un paso atrás con una pierna y apoya el talón;Cambia de pierna a la mitad|Rodilla de atrás estirada y talón en el suelo.`;
+
+const EX=RAW.trim().split('\n').map(l=>{const [k,n,c,p,lv,v,s,t]=l.split('|');return{k,n,c,p,lv:+lv,ty:v[0],v:+v.slice(1),s:s.split(';'),t}});
+const BY=Object.fromEntries(EX.map(e=>[e.k,e]));
+const CATS={cuello:'Cuello y hombros',brazos:'Brazos',manos:'Manos y dedos',espalda:'Espalda',piernas:'Piernas',pies:'Pies y tobillos',equilibrio:'Equilibrio',respira:'Respiración y calma',mente:'Mente y coordinación',estira:'Estiramientos'};
+const POS={silla:'En silla',cama:'En cama',pie:'De pie con apoyo'};
+const LV=['','Muy fácil','Fácil','Con algo de reto'];
+
+const RUT=[
+{id:'r1',n:'Buenos días en la cama',d:'Despierta el cuerpo antes de levantarte.',ex:'pe9 pe10 ma13 cu12 pi11 es8 es9 et8 re1'},
+{id:'r2',n:'Pausa activa en la silla',d:'Para mover todo el cuerpo a media mañana.',ex:'cu1 cu2 cu5 br1 es1 pi1 pi2 pe1 re4'},
+{id:'r10',n:'Exprés de 5 minutos',d:'Lo justo para no quedarse quieto.',ex:'cu5 br1 es1 pi1 pe1 re2'},
+{id:'r3',n:'Manos ágiles',d:'Dedos y muñecas más flexibles.',ex:'ma1 ma2 ma3 ma4 ma5 ma6 ma11 ma10 ma12'},
+{id:'r4',n:'Cuello y hombros sueltos',d:'Fuera la tensión de la parte alta.',ex:'cu4 cu5 cu6 cu7 cu8 cu3 cu9 et3 re5'},
+{id:'r5',n:'Piernas fuertes',d:'Fuerza para levantarse y caminar.',ex:'pi1 pi2 pi4 pi5 pi9 pi10 pe4 pe5 pi7'},
+{id:'r9',n:'Buena circulación',d:'Para quien pasa muchas horas sentado.',ex:'pe1 pe2 pe4 pe5 pi1 pi6 pi8 pe8'},
+{id:'r11',n:'Espalda contenta',d:'Movilidad suave para toda la columna.',ex:'es4 es3 es1 es2 es6 es5 et2 et6'},
+{id:'r6',n:'Equilibrio con la silla',d:'De pie, siempre sujetando el respaldo.',ex:'eq10 eq7 eq9 eq1 eq3 eq4 eq2 eq6'},
+{id:'r13',n:'Fuerza suave',d:'Brazos y piernas, sentado.',ex:'br5 br6 br7 br10 pi3 pi5 pi7 pe4'},
+{id:'r8',n:'Mente despierta',d:'Coordinación, memoria y risas.',ex:'me1 me3 me8 me2 me5 me6 me7 me9'},
+{id:'r12',n:'Si pasas el día en cama',d:'Movimiento seguro sin levantarte.',ex:'pe9 pe11 pi15 pi14 pi13 br14 br13 cu13 re3'},
+{id:'r7',n:'Calma para dormir',d:'Relaja el cuerpo antes de dormir.',ex:'re1 re6 et7 es9 es8 re7'}
+].map(r=>({...r,ex:r.ex.split(' ').filter(k=>BY[k])}));
+
+const TIPS=['Bebe un vaso de agua antes y después de moverte.','Usa una silla firme, sin ruedas y sin brazos si puedes.','Lleva ropa cómoda y calzado cerrado, o hazlo descalzo si estás sentado.','Respira siempre: nunca aguantes el aire mientras haces fuerza.','Moverse un poco cada hora es mejor que mucho una vez a la semana.','Un poco de molestia muscular es normal. El dolor agudo no: para.','Si te mareas, siéntate o túmbate y respira despacio.','Pon música que te guste: el tiempo pasa volando.','Hacer ejercicio con alguien es más divertido y más seguro.','Levántate de la silla despacio para evitar mareos.','Los ejercicios de equilibrio, siempre con algo firme al lado.','Cuenta en voz alta: así no aguantas la respiración.','Si un lado cuesta más, empieza por el lado bueno.','Haz los ejercicios a la misma hora: se convierten en costumbre.','Después de comer, espera una hora antes de moverte mucho.','Por la mañana el cuerpo está más rígido: empieza más suave.','Ventila la habitación antes de empezar.','Celebra cada día que te mueves. Todo cuenta.','Si usas audífono o gafas, póntelos para seguir la rutina.','Ten un vaso de agua y el teléfono cerca.'];
+
+/* ---------- Datos guardados ---------- */
+const store={get(k,d){try{const v=localStorage.getItem('mf_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('mf_'+k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({name:'',fz:1,voice:true,rate:.9,pace:4,rest:10,beep:true,theme:''},store.get('s',{}));
+let FAV=store.get('fav',[]),MINE=store.get('mine',[]),LOG=store.get('log',[]),DONE=store.get('done',[]),WATER=store.get('water',{d:'',n:0}),SEEN=store.get('seen',false);
+const save=()=>{store.set('s',S);store.set('fav',FAV);store.set('mine',MINE);store.set('log',LOG);store.set('done',DONE);store.set('water',WATER);store.set('seen',SEEN)};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dkey(new Date());
+const dayOff=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return d};
+const dur=e=>e.ty==='r'?e.v*S.pace:e.v;
+const amt=e=>e.ty==='r'?e.v+' repeticiones':(e.v>=60?Math.round(e.v/60)+' min':e.v+' segundos');
+const amtS=e=>e.ty==='r'?e.v+' rep.':(e.v>=60?Math.round(e.v/60)+' min':e.v+' s');
+const rmin=keys=>Math.max(1,Math.round(keys.reduce((a,k)=>a+dur(BY[k])+S.rest,0)/60));
+if(WATER.d!==today())WATER={d:today(),n:0};
+
+function applySettings(){const r=document.documentElement;r.style.setProperty('--fz',S.fz);if(S.theme)r.dataset.theme=S.theme;else delete r.dataset.theme}
+applySettings();
+
+/* ---------- Dibujos ---------- */
+const POSE={
+silla:{f:'<path d="M58 104H130M61 104V46M66 104l-4 46M124 104l4 46" class="fu"/>',h:[95,36,12],ch:[94,78],hand:[126,91],parts:[['neck','M95 48V57'],['torso','M95 58L92 98'],['sh','M84 62Q95 54 106 62'],['thigh','M92 98L131 100'],['shin','M131 100L133 143'],['foot','M133 143H148'],['arm','M97 63L109 83L123 90']]},
+cama:{f:'<rect x="8" y="100" width="184" height="16" rx="5" class="bed"/><path d="M14 116v24M186 116v24M8 100V68" class="fu"/><ellipse cx="34" cy="92" rx="22" ry="8" class="pil"/>',h:[34,77,11],ch:[82,89],hand:[103,96],parts:[['neck','M45 82L54 88'],['torso','M56 89H108'],['sh','M56 80Q61 89 56 98'],['thigh','M108 89L136 70'],['shin','M136 70L158 92'],['foot','M158 92H172'],['arm','M62 93L84 96H99']]},
+pie:{f:'<path d="M8 155H192" class="gr"/><path d="M58 56V112M22 112H61M26 112V152M57 112V152" class="fu"/>',h:[118,22,11],ch:[118,67],hand:[62,59],parts:[['neck','M118 34V41'],['torso','M118 41V93'],['sh','M108 46Q118 40 128 46'],['thigh','M118 93L120 123'],['shin','M120 123V150'],['foot','M120 150H134'],['arm','M116 47L94 68L66 60']]}};
+const ZONE={cuello:['neck','sh'],brazos:['arm','hand'],manos:['hand'],espalda:['torso'],piernas:['thigh','shin'],pies:['foot'],equilibrio:['thigh','shin','foot'],respira:['torso'],mente:['head'],estira:['arm','torso','thigh','shin']};
+function fig(p,c){const P=POSE[p]||POSE.silla,z=ZONE[c]||[],on=k=>z.includes(k)?' hl':'';
+ let s='<svg viewBox="0 0 200 160" class="fg" aria-hidden="true">'+P.f;
+ if(c==='respira')s+=`<circle cx="${P.ch[0]}" cy="${P.ch[1]}" r="30" class="halo"/>`;
+ for(const [k,d] of P.parts)s+=`<path d="${d}" class="lb ${k}${on(k)}"/>`;
+ s+=`<circle cx="${P.hand[0]}" cy="${P.hand[1]}" r="5.5" class="hd${on('hand')}"/><circle cx="${P.h[0]}" cy="${P.h[1]}" r="${P.h[2]}" class="head${on('head')}"/>`;
+ return s+'</svg>'}
+
+/* ---------- Iconos ---------- */
+const HEART='<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.3 5 6.8 5c2 0 3.5 1.1 4.2 2.4h2C13.7 6.1 15.2 5 17.2 5c3.5 0 5.6 3.6 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg>';
+const IC={breath:'<svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h8"/></svg>',dice:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="9" cy="15" r="1"/></svg>',list:'<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>',heart:'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.3-8.8-8.6C2 8.4 4 5 7.2 5c1.9 0 3.2 1 3.9 2.3h1.8C13.6 6 14.9 5 16.8 5 20 5 22 8.4 20.8 11.4 19 15.7 12 20 12 20z"/></svg>'};
+
+/* ---------- Utilidades ---------- */
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)}
+function dialog(html){$('#dlgIn').innerHTML=html;$('#dlg').classList.add('open');const b=$('#dlgIn button');if(b)b.focus()}
+function closeDlg(){$('#dlg').classList.remove('open')}
+let VOICES=[];
+function loadVoices(){try{VOICES=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang))}catch(e){}}
+if(window.speechSynthesis){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}}
+function speak(t,force){if((!S.voice&&!force)||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';const v=VOICES.find(v=>/es-ES/i.test(v.lang))||VOICES[0];if(v)u.voice=v;u.rate=S.rate;speechSynthesis.speak(u)}catch(e){}}
+let AC=null;
+function beep(f,d){if(!S.beep)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.value=f||660;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+(d||.18));o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+(d||.18)+.03)}catch(e){}}
+function dayIdx(){const d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)}
+function streak(){const set=new Set(LOG.map(l=>l.d));let n=0,i=set.has(today())?0:1;while(set.has(dkey(dayOff(i)))){n++;i++}return n}
+function bestStreak(){const ds=[...new Set(LOG.map(l=>l.d))].sort();let b=0,c=0,prev=null;for(const d of ds){const t=new Date(d+'T12:00:00');c=prev&&Math.round((t-prev)/864e5)===1?c+1:1;b=Math.max(b,c);prev=t}return b}
+const minsOn=d=>Math.round(LOG.filter(l=>l.d===d).reduce((a,l)=>a+l.sec,0)/60);
+const totalMin=()=>Math.round(LOG.reduce((a,l)=>a+l.sec,0)/60);
+
+/* ---------- Pantallas ---------- */
+const TABS=['inicio','ejercicios','rutinas','progreso','ajustes'];
+let LF={q:'',c:'',p:'',fav:false},OPEN={};
+function route(){let t=location.hash.slice(1);if(!TABS.includes(t))t='inicio';document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});R[t]();window.scrollTo(0,0)}
+
+const R={};
+R.inicio=()=>{
+ const h=new Date().getHours(),sal=h<13?'Buenos días':h<20?'Buenas tardes':'Buenas noches';
+ const r=RUT[dayIdx()%RUT.length],f=BY[r.ex[0]];
+ let fecha=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});fecha=fecha.charAt(0).toUpperCase()+fecha.slice(1);
+ const st=streak(),hoy=minsOn(today());
+ $('#main').innerHTML=`<section class="hero"><div class="wrap">
+ <p class="date">${esc(fecha)}</p>
+ <h1>${sal}${S.name?', '+esc(S.name):''}</h1>
+ <div class="today"><div class="figbox">${fig(f.p,f.c)}</div>
+ <div><p class="lbl">Rutina de hoy</p><h2>${esc(r.n)}</h2><p class="mute">${r.ex.length} ejercicios · unos ${rmin(r.ex)} min · ${esc(POS[f.p].toLowerCase())}</p>
+ <button class="btn acc" data-act="playR" data-id="${r.id}">Empezar ahora</button></div></div>
+ </div></section>
+ <div class="wrap">
+ ${SEEN?'':`<div class="note sec"><h3>Antes de empezar</h3><p>Muévete siempre sin dolor. Si notas mareo, dolor en el pecho o falta de aire, para y descansa. Si no se pasa, llama a emergencias (112 en Europa, 911 en América). Si tienes una enfermedad o una operación reciente, consulta antes con tu médico.</p><button class="btn sm" data-act="seen">Entendido</button></div>`}
+ <div class="sec quick">
+  <button class="qb" data-act="play1" data-k="re2">${IC.breath}<b>Respirar un minuto</b><span>Para calmarse</span></button>
+  <button class="qb" data-act="rand">${IC.dice}<b>Ejercicio sorpresa</b><span>Uno al azar</span></button>
+  <button class="qb" data-act="go" data-t="rutinas">${IC.list}<b>Mi rutina</b><span>${MINE.length} ejercicios</span></button>
+  <button class="qb" data-act="favs">${IC.heart}<b>Favoritos</b><span>${FAV.length} guardados</span></button>
+ </div>
+ <div class="sec strip">
+  <div class="stat"><b>${st}</b><span>${st===1?'día seguido':'días seguidos'}</span></div>
+  <div class="stat"><b>${hoy} min</b><span>hoy</span></div>
+  <div class="stat"><b>${WATER.n}/8</b><span>vasos de agua</span></div>
+ </div>
+ <div class="sec"><h2>Consejo del día</h2><p class="tip">${esc(TIPS[dayIdx()%TIPS.length])}</p></div>
+ <div class="sec"><h2>Elige por zona</h2><div class="zones">${Object.entries(CATS).map(([c,n])=>{const e=EX.find(x=>x.c===c);return`<button class="zone" data-act="cat" data-c="${c}"><span class="figbox">${fig(e.p,c)}</span><span><b>${n}</b><small>${EX.filter(x=>x.c===c).length} ejercicios</small></span></button>`}).join('')}</div></div>
+ <div class="sec"><button class="btn gh wide" data-act="go" data-t="ejercicios">Ver los ${EX.length} ejercicios</button></div>
+ </div>`};
+
+function exCard(e){const f=FAV.includes(e.k);return`<div class="ex"><button data-act="det" data-k="${e.k}"><span class="figbox">${fig(e.p,e.c)}</span><span><b>${esc(e.n)}</b><small>${POS[e.p]} · ${amtS(e)} · ${LV[e.lv]}</small></span></button><button class="heart" data-act="fav" data-k="${e.k}" aria-pressed="${f}" aria-label="${f?'Quitar de':'Añadir a'} favoritos">${HEART}</button></div>`}
+R.ejercicios=()=>{
+ const chip=(k,v,l)=>`<button class="chip" data-act="lf" data-f="${k}" data-v="${v}" aria-pressed="${LF[k]===v}">${l}</button>`;
+ $('#main').innerHTML=`<section class="hero"><div class="wrap"><h1>Ejercicios</h1>
+ <input class="search" id="q" type="search" placeholder="Buscar: rodilla, manos, dormir..." value="${esc(LF.q)}" aria-label="Buscar ejercicio"></div></section>
+ <div class="wrap"><div class="sec" style="margin-top:14px">
+ <div class="chips">${chip('p','','Todos')}${Object.entries(POS).map(([k,v])=>chip('p',k,v)).join('')}<button class="chip" data-act="lfav" aria-pressed="${LF.fav}">Favoritos</button></div>
+ <div class="chips">${chip('c','','Todas las zonas')}${Object.entries(CATS).map(([k,v])=>chip('c',k,v)).join('')}</div>
+ <p class="count" id="cnt"></p><div class="list" id="list"></div></div></div>`;
+ $('#q').addEventListener('input',e=>{LF.q=e.target.value;drawList()});
+ drawList()};
+function norm(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()}
+function drawList(){
+ const q=norm(LF.q.trim());
+ const r=EX.filter(e=>(!LF.c||e.c===LF.c)&&(!LF.p||e.p===LF.p)&&(!LF.fav||FAV.includes(e.k))&&(!q||norm(e.n+' '+CATS[e.c]+' '+e.s.join(' ')+' '+e.t).includes(q)));
+ $('#cnt').textContent=r.length===1?'1 ejercicio':r.length+' ejercicios';
+ $('#list').innerHTML=r.length?r.map(exCard).join(''):`<div class="empty">${LF.fav&&!FAV.length?'Aún no tienes favoritos. Toca el corazón de un ejercicio para guardarlo aquí.':'No hay ejercicios con esos filtros. Prueba a quitar alguno.'}</div>`}
+
+function rutCard(r,mine){const f=BY[r.ex[0]],open=OPEN[r.id];
+ return`<div class="rut${mine?' mine':''}"><div class="rh"><span class="figbox">${f?fig(f.p,f.c):fig('silla','')}</span><div><h3>${esc(r.n)}</h3><p>${esc(r.d)}</p><p><b>${r.ex.length} ejercicios · unos ${r.ex.length?rmin(r.ex):0} min</b></p></div></div>
+ <div class="ra"><button class="btn acc sm" data-act="playR" data-id="${r.id}" ${r.ex.length?'':'disabled'}>Empezar</button><button class="btn gh sm" data-act="open" data-id="${r.id}" aria-expanded="${!!open}">${open?'Ocultar':mine?'Ver y ordenar':'Ver ejercicios'}</button></div>
+ ${open?(mine?(r.ex.length?r.ex.map((k,i)=>`<div class="mrow"><span>${i+1}. ${esc(BY[k].n)}</span><span class="ctl"><button class="ib" data-act="mup" data-i="${i}" aria-label="Subir">↑</button><button class="ib" data-act="mdn" data-i="${i}" aria-label="Bajar">↓</button><button class="ib" data-act="mdel" data-i="${i}" aria-label="Quitar">✕</button></span></div>`).join(''):'<p style="padding:0 14px 14px">Tu rutina está vacía. Abre cualquier ejercicio y toca «Añadir a mi rutina».</p>'):`<ol>${r.ex.map(k=>`<li><button data-act="det" data-k="${k}">${esc(BY[k].n)}</button> <span class="mute">· ${amtS(BY[k])}</span></li>`).join('')}</ol>`):''}</div>`}
+R.rutinas=()=>{
+ const mine={id:'mine',n:'Mi rutina',d:'Tus ejercicios elegidos, en tu orden.',ex:MINE};
+ $('#main').innerHTML=`<section class="hero"><div class="wrap"><h1>Rutinas guiadas</h1><p>Con voz, temporizador y descansos. Solo tienes que seguir la pantalla.</p></div></section>
+ <div class="wrap"><div class="sec list">${rutCard(mine,true)}</div><div class="sec"><h2>${RUT.length} rutinas preparadas</h2><div class="list">${RUT.map(r=>rutCard(r)).join('')}</div></div></div>`};
+
+R.progreso=()=>{
+ const st=streak(),bs=bestStreak(),tm=totalMin();
+ const days=[...Array(7)].map((_,i)=>dayOff(6-i));const ms=days.map(d=>minsOn(dkey(d)));const mx=Math.max(10,...ms);
+ const week=ms.reduce((a,b)=>a+b,0);
+ const start=dayOff(27);const lead=(start.getDay()+6)%7;const set=new Set(LOG.map(l=>l.d));
+ const cal=[...Array(lead)].map(()=>'<div class="hd"></div>').join('')+[...Array(28)].map((_,i)=>{const d=dayOff(27-i),k=dkey(d);return`<div class="${set.has(k)?'on':''}${k===today()?' td':''}" title="${k}">${d.getDate()}</div>`}).join('');
+ const B=[['Primer paso','Completa tu primera sesión',LOG.length>=1],['Tres días seguidos','Muévete 3 días sin fallar',bs>=3],['Una semana entera','7 días seguidos',bs>=7],['Diez sesiones','Completa 10 sesiones',LOG.length>=10],['Treinta sesiones','Completa 30 sesiones',LOG.length>=30],['Una hora','60 minutos en total',tm>=60],['Cinco horas','300 minutos en total',tm>=300],['Curiosidad','Prueba 25 ejercicios distintos',DONE.length>=25],['Gran explorador','Prueba 60 ejercicios distintos',DONE.length>=60],['Todo el libro','Prueba los '+EX.length+' ejercicios',DONE.length>=EX.length],['Bien hidratado','8 vasos de agua en un día',WATER.n>=8]];
+ const FE={mejor:'Mejor',igual:'Igual',cansado:'Cansado'};
+ $('#main').innerHTML=`<section class="hero"><div class="wrap"><h1>Tu progreso</h1>
+ <div class="strip"><div class="stat"><b>${st}</b><span>racha actual</span></div><div class="stat"><b>${LOG.length}</b><span>sesiones</span></div><div class="stat"><b>${tm} min</b><span>en total</span></div></div></div></section>
+ <div class="wrap">
+ <div class="sec"><h2>Esta semana: ${week} minutos</h2><div class="bars">${days.map((d,i)=>`<div class="bar"><em>${ms[i]||''}</em><i class="${ms[i]?'':'z'}" style="height:${ms[i]?Math.max(6,ms[i]/mx*100):3}%"></i><span>${d.toLocaleDateString('es-ES',{weekday:'short'}).replace('.','')}</span></div>`).join('')}</div></div>
+ <div class="sec"><h2>Últimas cuatro semanas</h2><p class="mute" style="margin-bottom:10px">Cada día en rojo es un día que te moviste. Mejor racha: ${bs} ${bs===1?'día':'días'}.</p><div class="cal">${['L','M','X','J','V','S','D'].map(d=>`<div class="hd">${d}</div>`).join('')}${cal}</div></div>
+ <div class="sec"><h2>Agua de hoy</h2><p class="mute" style="margin-bottom:10px">Toca un vaso cada vez que bebas. ${WATER.n} de 8.</p><div class="water">${[...Array(8)].map((_,i)=>`<button class="glass${i<WATER.n?' on':''}" data-act="water" data-i="${i}" aria-label="Vaso ${i+1}"></button>`).join('')}</div></div>
+ <div class="sec"><h2>Logros</h2><div class="badges">${B.map(b=>`<div class="badge${b[2]?' ok':''}"><b>${b[0]}</b><span>${b[1]}</span></div>`).join('')}</div></div>
+ <div class="sec"><h2>Historial</h2>${LOG.length?`<div class="hist">${LOG.slice(-20).reverse().map(l=>`<div><time>${new Date(l.d+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'})}</time><span>${esc(l.n)}${l.f?' · '+FE[l.f]:''}</span><small>${l.ex} ej. · ${Math.max(1,Math.round(l.sec/60))} min</small></div>`).join('')}</div>`:'<div class="empty">Aquí verás cada sesión que completes. Empieza con la rutina de hoy.</div>'}</div>
+ </div>`};
+
+let DEFER=null;
+R.ajustes=()=>{
+ const seg=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-act="set" data-key="${key}" data-v="${v}" aria-pressed="${String(S[key])===String(v)}">${l}</button>`).join('')}</div>`;
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ $('#main').innerHTML=`<section class="hero"><div class="wrap"><h1>Ajustes</h1><p>Todo se guarda en este móvil.</p></div></section>
+ <div class="wrap">
+ <div class="set"><label for="nm">Tu nombre</label><input class="txt" id="nm" maxlength="30" value="${esc(S.name)}" placeholder="Para saludarte al entrar" autocomplete="given-name"></div>
+ <div class="set"><span class="lt">Tamaño de la letra</span>${seg('fz',[[1,'Normal'],[1.15,'Grande'],[1.3,'Muy grande']])}</div>
+ <div class="set"><span class="lt">Voz que guía</span><p>Lee el nombre de cada ejercicio y cuenta las repeticiones.</p>${seg('voice',[[true,'Activada'],[false,'Apagada']])}<span class="lt">Velocidad de la voz</span>${seg('rate',[[.75,'Lenta'],[.9,'Normal'],[1.05,'Rápida']])}<button class="btn gh sm" data-act="testv">Probar la voz</button></div>
+ <div class="set"><span class="lt">Ritmo de las repeticiones</span>${seg('pace',[[6,'Tranquilo'],[4,'Normal'],[3,'Ágil']])}<p>Segundos por repetición: tranquilo 6, normal 4, ágil 3.</p></div>
+ <div class="set"><span class="lt">Descanso entre ejercicios</span>${seg('rest',[[5,'5 s'],[10,'10 s'],[20,'20 s'],[30,'30 s']])}</div>
+ <div class="set"><span class="lt">Pitidos</span>${seg('beep',[[true,'Sí'],[false,'No']])}</div>
+ <div class="set"><span class="lt">Colores</span>${seg('theme',[['','Automático'],['light','Claro'],['dark','Oscuro']])}</div>
+ <div class="sec howto"><h2>Instalar en el móvil</h2>
+ ${DEFER?'<p style="margin:8px 0 12px">Tu móvil permite instalarla directamente:</p><button class="btn acc wide" data-act="install">Instalar la aplicación</button>':''}
+ <p style="margin-top:10px"><b>${ios?'En iPhone o iPad (Safari)':'En Android (Chrome)'}</b></p>
+ <ol>${ios?'<li>Abre esta página en Safari.</li><li>Toca el botón Compartir (el cuadrado con la flecha hacia arriba).</li><li>Elige «Añadir a pantalla de inicio» y luego «Añadir».</li>':'<li>Abre esta página en Chrome.</li><li>Toca el menú de los tres puntos, arriba a la derecha.</li><li>Elige «Instalar aplicación» o «Añadir a pantalla de inicio».</li>'}</ol>
+ <p class="mute" style="margin-top:8px">Aparecerá un icono amarillo como cualquier otra aplicación y funcionará también sin internet.</p></div>
+ <div class="sec note"><h3>Seguridad</h3><p>Estos ejercicios son suaves, pero cada cuerpo es distinto. Muévete sin dolor, respira siempre y ten agua cerca. Para los ejercicios de pie usa una silla firme o una encimera. Si notas dolor en el pecho, mareo fuerte o falta de aire, para y pide ayuda: 112 en Europa, 911 en América. Esta app no sustituye el consejo de tu médico o fisioterapeuta.</p></div>
+ <div class="sec"><button class="btn gh wide" data-act="wipe">Borrar mis datos</button><p class="mute" style="margin-top:10px;text-align:center">Muévete fácil · ${EX.length} ejercicios · ${RUT.length} rutinas</p></div>
+ </div>`;
+ $('#nm').addEventListener('input',e=>{S.name=e.target.value.trim();save()})};
+
+/* ---------- Detalle ---------- */
+function openDet(k){const e=BY[k];if(!e)return;const f=FAV.includes(k),m=MINE.includes(k);
+ $('#det').innerHTML=`<div class="wrap"><div class="shtop"><button class="btn gh sm" data-act="closeDet">← Volver</button><button class="heart" data-act="fav" data-k="${k}" aria-pressed="${f}" aria-label="Favorito">${HEART}</button></div>
+ <h1>${esc(e.n)}</h1><div class="figbox">${fig(e.p,e.c)}</div>
+ <div class="meta"><span>${POS[e.p]}</span><span>${CATS[e.c]}</span><span>${amt(e)}</span><span>${LV[e.lv]}</span></div>
+ <h2 style="margin-bottom:12px">Cómo se hace</h2><ol class="steps">${e.s.map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol>
+ <div class="kbox"><b>Consejo:</b> ${esc(e.t)}</div>
+ <div class="acts"><button class="btn acc" data-act="play1" data-k="${k}">Hacerlo ahora con guía</button><button class="btn gh" data-act="read" data-k="${k}">Escuchar</button><button class="btn gh" data-act="mine" data-k="${k}">${m?'Quitar de mi rutina':'Añadir a mi rutina'}</button></div></div>`;
+ $('#det').classList.add('open');$('#det').scrollTop=0;document.body.style.overflow='hidden'}
+function closeDet(){$('#det').classList.remove('open');document.body.style.overflow='';if(window.speechSynthesis)speechSynthesis.cancel()}
+
+/* ---------- Reproductor ---------- */
+let PL=null,TM=null,WL=null;
+const C=2*Math.PI*62;
+async function lockScreen(){try{if(navigator.wakeLock)WL=await navigator.wakeLock.request('screen')}catch(e){}}
+function startPlay(keys,title){if(!keys.length)return;closeDet();PL={keys,title,i:0,ph:'prep',el:0,last:performance.now(),paused:false,done:0,sec:0,cnt:-1,br:-1,feel:''};
+ $('#play').classList.add('open');document.body.style.overflow='hidden';beep(520,.08);lockScreen();drawPlay();clearInterval(TM);TM=setInterval(tick,200)}
+function prepLen(){return PL.i===0?6:Math.max(5,S.rest)}
+function drawPlay(){const e=BY[PL.keys[PL.i]],n=PL.keys.length;
+ if(PL.ph==='end'){const m=Math.max(1,Math.round(PL.sec/60));
+  $('#play').innerHTML=`<div class="wrap pin"><div class="endb"><p class="big">¡Muy bien!</p><h2>${PL.done} ${PL.done===1?'ejercicio':'ejercicios'} en ${m} min</h2><p class="mute">${esc(PL.title)}</p><h3 style="margin-top:10px">¿Cómo te sientes?</h3><div class="feel">${[['mejor','Mejor'],['igual','Igual'],['cansado','Cansado']].map(([v,l])=>`<button data-act="feel" data-v="${v}" aria-pressed="${PL.feel===v}">${l}</button>`).join('')}</div><button class="btn acc wide" data-act="closePlay">Terminar</button><p class="mute">Racha: ${streak()} ${streak()===1?'día':'días'}. Recuerda beber agua.</p></div></div>`;return}
+ const prep=PL.ph==='prep';
+ $('#play').innerHTML=`<div class="wrap pin"><div class="ptop"><span><b>${PL.i+1} de ${n}</b> · ${esc(PL.title)}</span><button class="btn gh sm" data-act="closePlay" aria-label="Salir de la rutina">Salir</button></div>
+ <div class="pbar"><i style="width:${(PL.i+(prep?0:.5))/n*100}%"></i></div>
+ <div class="pmain"><div class="pfig">${e.c==='respira'&&e.ty==='t'&&!prep?'<span class="bubble" id="bub"></span>':''}${fig(e.p,e.c)}</div>
+ <div><p class="phase" id="ph">${prep?(PL.i===0?'Prepárate':'Descansa. Ahora viene:'):'¡Vamos!'}</p><h2 class="pname">${esc(e.n)}</h2><p class="mute">${POS[e.p]} · ${amt(e)}</p>
+ <div class="prow" style="margin-top:14px"><div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" class="bgc"/><circle cx="75" cy="75" r="62" class="fgc" id="rg" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><div><b id="rn"></b><span id="rs"></span></div></div>
+ <ol class="psteps" id="ps">${e.s.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>
+ <p class="kbox" style="margin-top:12px">${esc(e.t)}</p></div></div>
+ <div class="pctl"><button class="btn gh" data-act="prev" ${PL.i?'':'disabled'}>Anterior</button><button class="btn" data-act="pause" id="pp">${PL.paused?'Seguir':'Pausa'}</button><button class="btn gh" data-act="next">${PL.i<n-1?'Saltar':'Acabar'}</button></div></div>`;
+ PL.cnt=-1;PL.br=-1;upd()}
+function upd(){if(!PL||PL.ph==='end')return;const e=BY[PL.keys[PL.i]],rg=$('#rg');if(!rg)return;
+ if(PL.ph==='prep'){const L=prepLen(),left=Math.ceil(L-PL.el/1000);rg.style.strokeDashoffset=C*(PL.el/1000/L);$('#rn').textContent=Math.max(0,left);$('#rs').textContent='segundos';return}
+ const T=dur(e),s=PL.el/1000;rg.style.strokeDashoffset=C*(1-Math.min(1,s/T));
+ if(e.ty==='r'){$('#rn').textContent=Math.min(e.v,Math.floor(s/S.pace)+1)+'/'+e.v;$('#rs').textContent='repetición'}else{$('#rn').textContent=Math.max(0,Math.ceil(T-s));$('#rs').textContent='segundos'}
+ const si=Math.min(e.s.length-1,e.ty==='r'?Math.floor((s%S.pace)/S.pace*e.s.length):Math.floor(s/T*e.s.length));
+ document.querySelectorAll('#ps li').forEach((li,i)=>li.classList.toggle('cur',i===si))}
+function tick(){if(!PL||PL.paused||PL.ph==='end')return;const now=performance.now();PL.el+=now-PL.last;PL.last=now;const e=BY[PL.keys[PL.i]],s=PL.el/1000;
+ if(PL.ph==='prep'){const L=prepLen(),left=Math.ceil(L-s);if(left<=3&&left>0&&left!==PL.cnt){PL.cnt=left;beep(520,.08)}
+  if(s>=L){PL.ph='ex';PL.el=0;beep(880,.25);drawPlay();speak('Empezamos. '+(e.s[1]||''))}else upd();return}
+ const T=dur(e);
+ if(e.ty==='r'){const c=Math.floor(s/S.pace);if(c>PL.cnt&&c>0&&c<=e.v){PL.cnt=c;beep(700,.07);if(c<e.v)speak(String(c))}if(PL.cnt<0)PL.cnt=0}
+ else{const left=Math.ceil(T-s);if(e.c==='respira'){const ph=Math.floor(s%10<4?0:1)+Math.floor(s/10)*2;if(ph!==PL.br){PL.br=ph;const inh=ph%2===0,b=$('#bub');if(b){b.style.transitionDuration=(inh?4:6)+'s';b.style.transform=inh?'scale(1)':'scale(.55)'}$('#ph').textContent=inh?'Toma aire...':'Suelta el aire...';if(T-s>3)speak(inh?'Toma aire':'Suelta')}}
+  else if(T>=20&&left===10&&PL.cnt!==10){PL.cnt=10;speak('Quedan diez segundos')}
+  if(left<=3&&left>0&&PL.cnt!==left){PL.cnt=left;beep(620,.08)}}
+ if(s>=T){PL.sec+=T;PL.done++;if(!DONE.includes(e.k))DONE.push(e.k);save();beep(988,.3);nextEx(true)}else upd()}
+function nextEx(fin){if(!PL)return;if(PL.ph==='ex'&&!fin)PL.sec+=PL.el/1000;
+ if(PL.i>=PL.keys.length-1){finish();return}
+ PL.i++;PL.ph='prep';PL.el=0;PL.last=performance.now();drawPlay();const e=BY[PL.keys[PL.i]];speak((fin?'Muy bien. Descansa. ':'')+'Ahora: '+e.n+'. '+e.s[0])}
+function prevEx(){if(!PL||!PL.i)return;PL.i--;PL.ph='prep';PL.el=0;PL.last=performance.now();drawPlay();const e=BY[PL.keys[PL.i]];speak(e.n+'. '+e.s[0])}
+function logSession(){if(!PL||PL.logged||PL.done<1)return;PL.logged=true;LOG.push({d:today(),ts:Date.now(),n:PL.title,ex:PL.done,sec:Math.round(PL.sec),f:''});if(LOG.length>500)LOG=LOG.slice(-500);save()}
+function finish(){PL.ph='end';clearInterval(TM);logSession();drawPlay();speak('¡Muy bien! Has terminado. ¿Cómo te sientes?');beep(784,.2);setTimeout(()=>beep(1046,.35),220)}
+function closePlay(){if(PL&&PL.ph==='ex')PL.sec+=PL.el/1000;logSession();clearInterval(TM);PL=null;$('#play').classList.remove('open');document.body.style.overflow='';if(window.speechSynthesis)speechSynthesis.cancel();try{WL&&WL.release()}catch(e){}WL=null;route()}
+
+/* ---------- Acciones ---------- */
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,k=b.dataset.k;
+ if(a==='det')openDet(k);
+ else if(a==='closeDet')closeDet();
+ else if(a==='fav'){FAV=FAV.includes(k)?FAV.filter(x=>x!==k):[...FAV,k];save();const on=FAV.includes(k);document.querySelectorAll(`.heart[data-k="${k}"]`).forEach(h=>h.setAttribute('aria-pressed',on));toast(on?'Guardado en favoritos':'Quitado de favoritos');if(LF.fav&&$('#list'))drawList()}
+ else if(a==='mine'){const had=MINE.includes(k);MINE=had?MINE.filter(x=>x!==k):[...MINE,k];save();b.textContent=had?'Añadir a mi rutina':'Quitar de mi rutina';toast(had?'Quitado de tu rutina':'Añadido a tu rutina ('+MINE.length+')')}
+ else if(a==='read'){const e=BY[k];speak(e.n+'. '+e.s.map((s,i)=>'Paso '+(i+1)+'. '+s).join('. ')+'. Consejo: '+e.t,true)}
+ else if(a==='play1'){const e=BY[k];startPlay([k],e.n)}
+ else if(a==='playR'){const r=b.dataset.id==='mine'?{n:'Mi rutina',ex:MINE}:RUT.find(x=>x.id===b.dataset.id);if(r)startPlay(r.ex,r.n)}
+ else if(a==='rand'){const e=EX[Math.floor(Math.random()*EX.length)];openDet(e.k)}
+ else if(a==='favs'){LF={q:'',c:'',p:'',fav:true};location.hash==='#ejercicios'?route():location.hash='ejercicios'}
+ else if(a==='cat'){LF={q:'',c:b.dataset.c,p:'',fav:false};location.hash==='#ejercicios'?route():location.hash='ejercicios'}
+ else if(a==='go')location.hash=b.dataset.t;
+ else if(a==='seen'){SEEN=true;save();R.inicio()}
+ else if(a==='lf'){LF[b.dataset.f]=b.dataset.v;b.parentNode.querySelectorAll('[data-act=lf]').forEach(c=>c.setAttribute('aria-pressed',LF[c.dataset.f]===c.dataset.v));drawList()}
+ else if(a==='lfav'){LF.fav=!LF.fav;b.setAttribute('aria-pressed',LF.fav);drawList()}
+ else if(a==='open'){OPEN[b.dataset.id]=!OPEN[b.dataset.id];R.rutinas()}
+ else if(a==='mup'||a==='mdn'){const i=+b.dataset.i,j=a==='mup'?i-1:i+1;if(j>=0&&j<MINE.length){[MINE[i],MINE[j]]=[MINE[j],MINE[i]];save();R.rutinas()}}
+ else if(a==='mdel'){MINE.splice(+b.dataset.i,1);save();R.rutinas()}
+ else if(a==='water'){const i=+b.dataset.i;WATER.n=WATER.n===i+1?i:i+1;save();R.progreso();if(WATER.n===8)toast('¡Ocho vasos! Muy bien hidratado')}
+ else if(a==='set'){const key=b.dataset.key,v=b.dataset.v;S[key]=v==='true'?true:v==='false'?false:(isNaN(+v)||v===''?v:+v);save();applySettings();R.ajustes()}
+ else if(a==='testv')speak('Hola'+(S.name?' '+S.name:'')+'. Así sonará la voz durante tus ejercicios.',true);
+ else if(a==='install'){if(DEFER){DEFER.prompt();DEFER.userChoice.finally(()=>{DEFER=null;R.ajustes()})}}
+ else if(a==='wipe')dialog('<h2>¿Borrar todos tus datos?</h2><p>Se borrarán tu historial, favoritos, tu rutina y los ajustes de este móvil. No se puede deshacer.</p><div class="row"><button class="btn gh" data-act="dno">Cancelar</button><button class="btn acc" data-act="dyes">Sí, borrar</button></div>');
+ else if(a==='dno')closeDlg();
+ else if(a==='dyes'){try{Object.keys(localStorage).filter(x=>x.startsWith('mf_')).forEach(x=>localStorage.removeItem(x))}catch(e){}FAV=[];MINE=[];LOG=[];DONE=[];WATER={d:today(),n:0};SEEN=false;Object.assign(S,{name:'',fz:1,voice:true,rate:.9,pace:4,rest:10,beep:true,theme:''});applySettings();closeDlg();toast('Datos borrados');route()}
+ else if(a==='pause'&&PL){PL.paused=!PL.paused;PL.last=performance.now();b.textContent=PL.paused?'Seguir':'Pausa';if(PL.paused){if(window.speechSynthesis)speechSynthesis.cancel();$('#ph').textContent='En pausa'}}
+ else if(a==='next')nextEx(false);
+ else if(a==='prev')prevEx();
+ else if(a==='closePlay')closePlay();
+ else if(a==='feel'&&PL){PL.feel=b.dataset.v;const l=LOG[LOG.length-1];if(l&&PL.logged)l.f=PL.feel;save();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#dlg').classList.contains('open'))closeDlg();else if($('#det').classList.contains('open'))closeDet()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&PL&&!WL)lockScreen()});
+window.addEventListener('hashchange',()=>{if($('#det').classList.contains('open'))closeDet();route()});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(location.hash==='#ajustes')R.ajustes()});
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+route();
+}
+</script>
+</body>
+</html>
